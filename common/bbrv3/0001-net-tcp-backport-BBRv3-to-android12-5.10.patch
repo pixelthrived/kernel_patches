@@ -1,4 +1,4 @@
-From b8e784d49311a3e1c3a38a26055d864557779459 Mon Sep 17 00:00:00 2001
+From 7eac1f9bc00b54f62224f7e2b6badf8b4b6e8959 Mon Sep 17 00:00:00 2001
 From: fatalcoder524 <11532648+fatalcoder524@users.noreply.github.com>
 Date: Tue, 23 Jun 2026 14:50:49 +0530
 Subject: [PATCH] net: tcp: backport BBRv3 to android12-5.10 with Android KABI
@@ -30,10 +30,10 @@ Subject: [PATCH] net: tcp: backport BBRv3 to android12-5.10 with Android KABI
  create mode 100644 net/ipv4/tcp_plb.c
 
 diff --git a/include/linux/netdevice.h b/include/linux/netdevice.h
-index e79f0be..ca55b7b 100644
+index 3d61f68877d0..f6da5f97a483 100644
 --- a/include/linux/netdevice.h
 +++ b/include/linux/netdevice.h
-@@ -2186,6 +2186,7 @@ struct net_device {
+@@ -2188,6 +2188,7 @@ struct net_device {
  
  	/* for setting kernel sock attribute on TCP connection setup */
  #define GSO_MAX_SIZE		65536
@@ -42,7 +42,7 @@ index e79f0be..ca55b7b 100644
  #define GSO_MAX_SEGS		65535
  	u16			gso_max_segs;
 diff --git a/include/linux/tcp.h b/include/linux/tcp.h
-index 6d00e1b..0c7ca78 100644
+index 6d00e1b29fc4..0c7ca7899551 100644
 --- a/include/linux/tcp.h
 +++ b/include/linux/tcp.h
 @@ -226,7 +226,13 @@ struct tcp_sock {
@@ -60,7 +60,7 @@ index 6d00e1b..0c7ca78 100644
  	u32	chrono_stat[3];	/* Time in jiffies for chrono_stat stats */
  	u8	chrono_type:2,	/* current chronograph type */
 diff --git a/include/net/tcp.h b/include/net/tcp.h
-index 202790a..cc5eeb4 100644
+index cad46ae654fe..9f6125b6e789 100644
 --- a/include/net/tcp.h
 +++ b/include/net/tcp.h
 @@ -51,6 +51,23 @@ extern struct inet_hashinfo tcp_hashinfo;
@@ -264,7 +264,7 @@ index 202790a..cc5eeb4 100644
  static inline bool tcp_in_slow_start(const struct tcp_sock *tp)
  {
  	return tp->snd_cwnd < tp->snd_ssthresh;
-@@ -2112,6 +2225,111 @@ extern void tcp_rack_advance(struct tcp_sock *tp, u8 sacked, u32 end_seq,
+@@ -2124,6 +2237,111 @@ extern void tcp_rack_advance(struct tcp_sock *tp, u8 sacked, u32 end_seq,
  extern void tcp_rack_reo_timeout(struct sock *sk);
  extern void tcp_rack_update_reo_wnd(struct sock *sk, struct rate_sample *rs);
  
@@ -377,7 +377,7 @@ index 202790a..cc5eeb4 100644
  static inline s64 tcp_rto_delta_us(const struct sock *sk)
  {
 diff --git a/include/uapi/linux/inet_diag.h b/include/uapi/linux/inet_diag.h
-index 20ee93f..06f9793 100644
+index 20ee93f0f876..06f979332e3e 100644
 --- a/include/uapi/linux/inet_diag.h
 +++ b/include/uapi/linux/inet_diag.h
 @@ -229,6 +229,31 @@ struct tcp_bbr_info {
@@ -413,10 +413,10 @@ index 20ee93f..06f9793 100644
  
  union tcp_cc_info {
 diff --git a/include/uapi/linux/rtnetlink.h b/include/uapi/linux/rtnetlink.h
-index 31be734..2fbf124 100644
+index 5fb40c0c57ff..2bffd5a95048 100644
 --- a/include/uapi/linux/rtnetlink.h
 +++ b/include/uapi/linux/rtnetlink.h
-@@ -482,9 +482,11 @@ enum {
+@@ -484,9 +484,11 @@ enum {
  #define RTAX_FEATURE_SACK	(1 << 1)
  #define RTAX_FEATURE_TIMESTAMP	(1 << 2)
  #define RTAX_FEATURE_ALLFRAG	(1 << 3)
@@ -430,7 +430,7 @@ index 31be734..2fbf124 100644
  struct rta_session {
  	__u8	proto;
 diff --git a/net/ipv4/Kconfig b/net/ipv4/Kconfig
-index 23b0606..fcfa679 100644
+index 23b06063e1a5..fcfa679f39c2 100644
 --- a/net/ipv4/Kconfig
 +++ b/net/ipv4/Kconfig
 @@ -679,6 +679,24 @@ config TCP_CONG_BBR
@@ -477,7 +477,7 @@ index 23b0606..fcfa679 100644
  
  config TCP_MD5SIG
 diff --git a/net/ipv4/Makefile b/net/ipv4/Makefile
-index 5b77a46..43a0739 100644
+index d1c8d4beb77d..6b7a435d3961 100644
 --- a/net/ipv4/Makefile
 +++ b/net/ipv4/Makefile
 @@ -10,7 +10,7 @@ obj-y     := route.o inetpeer.o protocol.o \
@@ -489,7 +489,7 @@ index 5b77a46..43a0739 100644
  	     udp_offload.o arp.o icmp.o devinet.o af_inet.o igmp.o \
  	     fib_frontend.o fib_semantics.o fib_trie.o fib_notifier.o \
  	     inet_fragment.o ping.o ip_tunnel_core.o gre_offload.o \
-@@ -46,6 +46,7 @@ obj-$(CONFIG_INET_TCP_DIAG) += tcp_diag.o
+@@ -47,6 +47,7 @@ obj-$(CONFIG_INET_TCP_DIAG) += tcp_diag.o
  obj-$(CONFIG_INET_UDP_DIAG) += udp_diag.o
  obj-$(CONFIG_INET_RAW_DIAG) += raw_diag.o
  obj-$(CONFIG_TCP_CONG_BBR) += tcp_bbr.o
@@ -498,7 +498,7 @@ index 5b77a46..43a0739 100644
  obj-$(CONFIG_TCP_CONG_CDG) += tcp_cdg.o
  obj-$(CONFIG_TCP_CONG_CUBIC) += tcp_cubic.o
 diff --git a/net/ipv4/sysctl_net_ipv4.c b/net/ipv4/sysctl_net_ipv4.c
-index 3e3542b..40c741a 100644
+index abbb3c9b9148..dc89ee2ca36e 100644
 --- a/net/ipv4/sysctl_net_ipv4.c
 +++ b/net/ipv4/sysctl_net_ipv4.c
 @@ -27,6 +27,9 @@
@@ -511,12 +511,14 @@ index 3e3542b..40c741a 100644
  
  static int two = 2;
  static int four = 4;
-@@ -49,10 +52,125 @@ static int ip_ping_group_range_max[] = { GID_T_MAX, GID_T_MAX };
+@@ -49,12 +52,127 @@ static int ip_ping_group_range_max[] = { GID_T_MAX, GID_T_MAX };
  static int comp_sack_nr_max = 255;
  static u32 u32_max_div_HZ = UINT_MAX / HZ;
  static int one_day_secs = 24 * 3600;
 +static u8 tcp_plb_max_rounds = 31;
 +static int tcp_plb_max_cong_thresh = 256;
+ 
+ static int tcp_min_rcvbuf = 4096;
  
  /* obsolete */
  static int sysctl_tcp_low_latency __read_mostly;
@@ -525,119 +527,119 @@ index 3e3542b..40c741a 100644
 +
 +struct tcp_plb_net_context *tcp_get_plb_ctx(struct net *net)
 +{
-+	return net_generic(net, tcp_plb_net_id);
++       return net_generic(net, tcp_plb_net_id);
 +}
 +EXPORT_SYMBOL_GPL(tcp_get_plb_ctx);
 +
 +static struct ctl_table plb_ctl_table_template[] = {
-+	{
-+		.procname       = "tcp_plb_enabled",
-+		.maxlen         = sizeof(u8),
-+		.mode           = 0644,
-+		.proc_handler   = proc_dou8vec_minmax,
-+		.extra1         = SYSCTL_ZERO,
-+		.extra2         = SYSCTL_ONE,
-+	},
-+	{
-+		.procname       = "tcp_plb_idle_rehash_rounds",
-+		.maxlen         = sizeof(u8),
-+		.mode           = 0644,
-+		.proc_handler   = proc_dou8vec_minmax,
-+		.extra2			= &tcp_plb_max_rounds,
-+	},
-+	{
-+		.procname       = "tcp_plb_rehash_rounds",
-+		.maxlen         = sizeof(u8),
-+		.mode           = 0644,
-+		.proc_handler   = proc_dou8vec_minmax,
-+		.extra2         = &tcp_plb_max_rounds,
-+	},
-+	{
-+		.procname       = "tcp_plb_suspend_rto_sec",
-+		.maxlen         = sizeof(u8),
-+		.mode           = 0644,
-+		.proc_handler   = proc_dou8vec_minmax,
-+	},
-+	{
-+		.procname       = "tcp_plb_cong_thresh",
-+		.maxlen         = sizeof(int),
-+		.mode           = 0644,
-+		.proc_handler   = proc_dointvec_minmax,
-+		.extra1         = SYSCTL_ZERO,
-+		.extra2         = &tcp_plb_max_cong_thresh,
-+	},
-+	{ }
++       {
++               .procname       = "tcp_plb_enabled",
++               .maxlen         = sizeof(u8),
++               .mode           = 0644,
++               .proc_handler   = proc_dou8vec_minmax,
++               .extra1         = SYSCTL_ZERO,
++               .extra2         = SYSCTL_ONE,
++       },
++       {
++               .procname       = "tcp_plb_idle_rehash_rounds",
++               .maxlen         = sizeof(u8),
++               .mode           = 0644,
++               .proc_handler   = proc_dou8vec_minmax,
++               .extra2                 = &tcp_plb_max_rounds,
++       },
++       {
++               .procname       = "tcp_plb_rehash_rounds",
++               .maxlen         = sizeof(u8),
++               .mode           = 0644,
++               .proc_handler   = proc_dou8vec_minmax,
++               .extra2         = &tcp_plb_max_rounds,
++       },
++       {
++               .procname       = "tcp_plb_suspend_rto_sec",
++               .maxlen         = sizeof(u8),
++               .mode           = 0644,
++               .proc_handler   = proc_dou8vec_minmax,
++       },
++       {
++               .procname       = "tcp_plb_cong_thresh",
++               .maxlen         = sizeof(int),
++               .mode           = 0644,
++               .proc_handler   = proc_dointvec_minmax,
++               .extra1         = SYSCTL_ZERO,
++               .extra2         = &tcp_plb_max_cong_thresh,
++       },
++       { }
 +};
 +
 +static int __net_init plb_net_init(struct net *net)
 +{
-+	struct tcp_plb_net_context *ctx;
-+	struct ctl_table *table;
-+	int i;
++       struct tcp_plb_net_context *ctx;
++       struct ctl_table *table;
++       int i;
 +
-+	ctx = tcp_get_plb_ctx(net);
-+	if (!ctx)
-+		return -ENOMEM;
-+	
-+	ctx->params.sysctl_tcp_plb_enabled = 0;
-+	ctx->params.sysctl_tcp_plb_idle_rehash_rounds = tcp_plb_max_rounds;
-+	ctx->params.sysctl_tcp_plb_rehash_rounds = tcp_plb_max_rounds;
-+	ctx->params.sysctl_tcp_plb_suspend_rto_sec = 0;
-+	ctx->params.sysctl_tcp_plb_cong_thresh = tcp_plb_max_cong_thresh;
++       ctx = tcp_get_plb_ctx(net);
++       if (!ctx)
++               return -ENOMEM;
 +
-+	table = kmemdup(plb_ctl_table_template, sizeof(plb_ctl_table_template), GFP_KERNEL);
-+	if (!table) {
-+		return -ENOMEM;
-+	}
++       ctx->params.sysctl_tcp_plb_enabled = 0;
++       ctx->params.sysctl_tcp_plb_idle_rehash_rounds = tcp_plb_max_rounds;
++       ctx->params.sysctl_tcp_plb_rehash_rounds = tcp_plb_max_rounds;
++       ctx->params.sysctl_tcp_plb_suspend_rto_sec = 0;
++       ctx->params.sysctl_tcp_plb_cong_thresh = tcp_plb_max_cong_thresh;
 +
-+	for (i = 0; table[i].procname; i++) {
-+		if (strcmp(table[i].procname, "tcp_plb_enabled") == 0)
-+			table[i].data = &ctx->params.sysctl_tcp_plb_enabled;
-+		else if (strcmp(table[i].procname, "tcp_plb_idle_rehash_rounds") == 0)
-+			table[i].data = &ctx->params.sysctl_tcp_plb_idle_rehash_rounds;
-+		else if (strcmp(table[i].procname, "tcp_plb_rehash_rounds") == 0)
-+			table[i].data = &ctx->params.sysctl_tcp_plb_rehash_rounds;
-+		else if (strcmp(table[i].procname, "tcp_plb_suspend_rto_sec") == 0)
-+			table[i].data = &ctx->params.sysctl_tcp_plb_suspend_rto_sec;
-+		else if (strcmp(table[i].procname, "tcp_plb_cong_thresh") == 0)
-+			table[i].data = &ctx->params.sysctl_tcp_plb_cong_thresh;
-+	}
++       table = kmemdup(plb_ctl_table_template, sizeof(plb_ctl_table_template), GFP_KERNEL);
++       if (!table) {
++               return -ENOMEM;
++       }
 +
-+	ctx->sysctl_header = register_net_sysctl(net, "net/ipv4", table);
-+	if (!ctx->sysctl_header) {
-+		kfree(table);
-+		return -ENOMEM;
-+	}
++       for (i = 0; table[i].procname; i++) {
++               if (strcmp(table[i].procname, "tcp_plb_enabled") == 0)
++                       table[i].data = &ctx->params.sysctl_tcp_plb_enabled;
++               else if (strcmp(table[i].procname, "tcp_plb_idle_rehash_rounds") == 0)
++                       table[i].data = &ctx->params.sysctl_tcp_plb_idle_rehash_rounds;
++               else if (strcmp(table[i].procname, "tcp_plb_rehash_rounds") == 0)
++                       table[i].data = &ctx->params.sysctl_tcp_plb_rehash_rounds;
++               else if (strcmp(table[i].procname, "tcp_plb_suspend_rto_sec") == 0)
++                       table[i].data = &ctx->params.sysctl_tcp_plb_suspend_rto_sec;
++               else if (strcmp(table[i].procname, "tcp_plb_cong_thresh") == 0)
++                       table[i].data = &ctx->params.sysctl_tcp_plb_cong_thresh;
++       }
 +
-+	return 0;
++       ctx->sysctl_header = register_net_sysctl(net, "net/ipv4", table);
++       if (!ctx->sysctl_header) {
++               kfree(table);
++               return -ENOMEM;
++       }
++
++       return 0;
 +}
 +
 +static void __net_exit plb_net_exit(struct net *net)
 +{
-+	struct tcp_plb_net_context *ctx = tcp_get_plb_ctx(net);
-+	struct ctl_table *table;
++       struct tcp_plb_net_context *ctx = tcp_get_plb_ctx(net);
++       struct ctl_table *table;
 +
-+	if (!ctx)
-+		return;
++       if (!ctx)
++               return;
 +
-+	if (ctx->sysctl_header) {
-+		table = ctx->sysctl_header->ctl_table_arg;
-+		unregister_net_sysctl_table(ctx->sysctl_header);
-+		kfree(table);
-+	}
++       if (ctx->sysctl_header) {
++               table = ctx->sysctl_header->ctl_table_arg;
++               unregister_net_sysctl_table(ctx->sysctl_header);
++               kfree(table);
++       }
 +}
 +
 +static struct pernet_operations plb_net_ops = {
-+	.init = plb_net_init,
-+	.exit = plb_net_exit,
-+	.id   = &tcp_plb_net_id,
-+	.size = sizeof(struct tcp_plb_net_context),
++       .init = plb_net_init,
++       .exit = plb_net_exit,
++       .id   = &tcp_plb_net_id,
++       .size = sizeof(struct tcp_plb_net_context),
 +};
 +
  /* Update system visible IP port range */
  static void set_local_port_range(struct net *net, int range[2])
  {
-@@ -1388,6 +1506,12 @@ static __init int sysctl_ipv4_init(void)
+@@ -1396,6 +1514,12 @@ static __init int sysctl_ipv4_init(void)
  		return -ENOMEM;
  	}
  
@@ -651,10 +653,10 @@ index 3e3542b..40c741a 100644
  }
  
 diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
-index 23da0b2..7bfa705 100644
+index deee564a8528..3947a9af99cc 100644
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
-@@ -2871,6 +2871,7 @@ int tcp_disconnect(struct sock *sk, int flags)
+@@ -2868,6 +2868,7 @@ int tcp_disconnect(struct sock *sk, int flags)
  	tp->rx_opt.dsack = 0;
  	tp->rx_opt.num_sacks = 0;
  	tp->rcv_ooopack = 0;
@@ -664,7 +666,7 @@ index 23da0b2..7bfa705 100644
  	/* Clean up fastopen related fields */
 diff --git a/net/ipv4/tcp_bbr3.c b/net/ipv4/tcp_bbr3.c
 new file mode 100644
-index 0000000..b3868c5
+index 000000000000..b3868c541a1b
 --- /dev/null
 +++ b/net/ipv4/tcp_bbr3.c
 @@ -0,0 +1,2364 @@
@@ -3033,7 +3035,7 @@ index 0000000..b3868c5
 +MODULE_DESCRIPTION("TCP BBR (Bottleneck Bandwidth and RTT)");
 +MODULE_VERSION(__stringify(BBR_VERSION));
 diff --git a/net/ipv4/tcp_cong.c b/net/ipv4/tcp_cong.c
-index db5831e..153ed90 100644
+index db5831e6c136..153ed9010c0c 100644
 --- a/net/ipv4/tcp_cong.c
 +++ b/net/ipv4/tcp_cong.c
 @@ -179,6 +179,7 @@ void tcp_init_congestion_control(struct sock *sk)
@@ -3045,7 +3047,7 @@ index db5831e..153ed90 100644
  		icsk->icsk_ca_ops->init(sk);
  	if (tcp_ca_needs_ecn(sk))
 diff --git a/net/ipv4/tcp_input.c b/net/ipv4/tcp_input.c
-index be39bde..82a06b7 100644
+index 84be65728682..4384bc5a58d8 100644
 --- a/net/ipv4/tcp_input.c
 +++ b/net/ipv4/tcp_input.c
 @@ -361,7 +361,7 @@ static void __tcp_ecn_check_ce(struct sock *sk, const struct sk_buff *skb)
@@ -3066,7 +3068,7 @@ index be39bde..82a06b7 100644
  			tcp_ca_event(sk, CA_EVENT_ECN_NO_CE);
  		tp->ecn_flags |= TCP_ECN_SEEN;
  		break;
-@@ -1075,7 +1075,18 @@ static void tcp_verify_retransmit_hint(struct tcp_sock *tp, struct sk_buff *skb)
+@@ -1083,7 +1083,18 @@ static void tcp_verify_retransmit_hint(struct tcp_sock *tp, struct sk_buff *skb)
   */
  static void tcp_notify_skb_loss_event(struct tcp_sock *tp, const struct sk_buff *skb)
  {
@@ -3085,7 +3087,7 @@ index be39bde..82a06b7 100644
  }
  
  void tcp_mark_skb_lost(struct sock *sk, struct sk_buff *skb)
-@@ -1456,6 +1467,17 @@ static bool tcp_shifted_skb(struct sock *sk, struct sk_buff *prev,
+@@ -1455,6 +1466,17 @@ static bool tcp_shifted_skb(struct sock *sk, struct sk_buff *prev,
  	WARN_ON_ONCE(tcp_skb_pcount(skb) < pcount);
  	tcp_skb_pcount_add(skb, -pcount);
  
@@ -3103,7 +3105,7 @@ index be39bde..82a06b7 100644
  	/* When we're adding to gso_segs == 1, gso_size will be zero,
  	 * in theory this shouldn't be necessary but as long as DSACK
  	 * code can come after this skb later on it's better to keep
-@@ -3706,7 +3728,8 @@ static void tcp_replace_ts_recent(struct tcp_sock *tp, u32 seq)
+@@ -3718,7 +3740,8 @@ static void tcp_replace_ts_recent(struct tcp_sock *tp, u32 seq)
  /* This routine deals with acks during a TLP episode and ends an episode by
   * resetting tlp_high_seq. Ref: TLP algorithm in draft-ietf-tcpm-rack
   */
@@ -3113,7 +3115,7 @@ index be39bde..82a06b7 100644
  {
  	struct tcp_sock *tp = tcp_sk(sk);
  
-@@ -3723,6 +3746,7 @@ static void tcp_process_tlp_ack(struct sock *sk, u32 ack, int flag)
+@@ -3735,6 +3758,7 @@ static void tcp_process_tlp_ack(struct sock *sk, u32 ack, int flag)
  		/* ACK advances: there was a loss, so reduce cwnd. Reset
  		 * tlp_high_seq in tcp_init_cwnd_reduction()
  		 */
@@ -3121,7 +3123,7 @@ index be39bde..82a06b7 100644
  		tcp_init_cwnd_reduction(sk);
  		tcp_set_ca_state(sk, TCP_CA_CWR);
  		tcp_end_cwnd_reduction(sk);
-@@ -3733,6 +3757,11 @@ static void tcp_process_tlp_ack(struct sock *sk, u32 ack, int flag)
+@@ -3745,6 +3769,11 @@ static void tcp_process_tlp_ack(struct sock *sk, u32 ack, int flag)
  			     FLAG_NOT_DUP | FLAG_DATA_SACKED))) {
  		/* Pure dupack: original and TLP probe arrived; no loss */
  		tp->tlp_high_seq = 0;
@@ -3133,7 +3135,7 @@ index be39bde..82a06b7 100644
  	}
  }
  
-@@ -3841,6 +3870,7 @@ static int tcp_ack(struct sock *sk, const struct sk_buff *skb, int flag)
+@@ -3864,6 +3893,7 @@ static int tcp_ack(struct sock *sk, const struct sk_buff *skb, int flag)
  
  	prior_fack = tcp_is_sack(tp) ? tcp_highest_sack_seq(tp) : tp->snd_una;
  	rs.prior_in_flight = tcp_packets_in_flight(tp);
@@ -3141,8 +3143,8 @@ index be39bde..82a06b7 100644
  
  	/* ts_recent update must be made after we are sure that the packet
  	 * is in window.
-@@ -3915,7 +3945,7 @@ static int tcp_ack(struct sock *sk, const struct sk_buff *skb, int flag)
- 	tcp_rack_update_reo_wnd(sk, &rs);
+@@ -3929,7 +3959,7 @@ static int tcp_ack(struct sock *sk, const struct sk_buff *skb, int flag)
+ 	tcp_in_ack_event(sk, flag);
  
  	if (tp->tlp_high_seq)
 -		tcp_process_tlp_ack(sk, ack, flag);
@@ -3150,7 +3152,7 @@ index be39bde..82a06b7 100644
  
  	if (tcp_ack_is_dubious(sk, flag)) {
  		if (!(flag & (FLAG_SND_UNA_ADVANCED |
-@@ -3939,6 +3969,7 @@ static int tcp_ack(struct sock *sk, const struct sk_buff *skb, int flag)
+@@ -3953,6 +3983,7 @@ static int tcp_ack(struct sock *sk, const struct sk_buff *skb, int flag)
  	delivered = tcp_newly_delivered(sk, delivered, flag);
  	lost = tp->lost - lost;			/* freshly marked lost */
  	rs.is_ack_delayed = !!(flag & FLAG_ACK_MAYBE_DELAYED);
@@ -3158,7 +3160,7 @@ index be39bde..82a06b7 100644
  	tcp_rate_gen(sk, delivered, lost, is_sack_reneg, sack_state.rate);
  	tcp_cong_control(sk, ack, delivered, flag, sack_state.rate);
  	tcp_xmit_recovery(sk, rexmit);
-@@ -3958,7 +3989,7 @@ no_queue:
+@@ -3973,7 +4004,7 @@ static int tcp_ack(struct sock *sk, const struct sk_buff *skb, int flag)
  	tcp_ack_probe(sk);
  
  	if (tp->tlp_high_seq)
@@ -3167,7 +3169,7 @@ index be39bde..82a06b7 100644
  	return 1;
  
  old_ack:
-@@ -5514,13 +5545,14 @@ static void __tcp_ack_snd_check(struct sock *sk, int ofo_possible)
+@@ -5523,13 +5554,14 @@ static void __tcp_ack_snd_check(struct sock *sk, int ofo_possible)
  
  	    /* More than one full frame received... */
  	if (((tp->rcv_nxt - tp->rcv_wup) > inet_csk(sk)->icsk_ack.rcv_mss &&
@@ -3184,10 +3186,10 @@ index be39bde..82a06b7 100644
  	    tcp_in_quickack_mode(sk) ||
  	    /* Protocol state mandates a one-time immediate ACK */
 diff --git a/net/ipv4/tcp_ipv4.c b/net/ipv4/tcp_ipv4.c
-index e02ebee..5cc7eda 100644
+index 84504bd0361e..d1eb9dbce5f5 100644
 --- a/net/ipv4/tcp_ipv4.c
 +++ b/net/ipv4/tcp_ipv4.c
-@@ -2861,6 +2861,7 @@ static void __net_exit tcp_sk_exit(struct net *net)
+@@ -2862,6 +2862,7 @@ static void __net_exit tcp_sk_exit(struct net *net)
  static int __net_init tcp_sk_init(struct net *net)
  {
  	int res, cpu, cnt;
@@ -3195,7 +3197,7 @@ index e02ebee..5cc7eda 100644
  
  	net->ipv4.tcp_sk = alloc_percpu(struct sock *);
  	if (!net->ipv4.tcp_sk)
-@@ -2957,6 +2958,18 @@ static int __net_init tcp_sk_init(struct net *net)
+@@ -2958,6 +2959,18 @@ static int __net_init tcp_sk_init(struct net *net)
  	net->ipv4.sysctl_tcp_fastopen_blackhole_timeout = 0;
  	atomic_set(&net->ipv4.tfo_active_disable_times, 0);
  
@@ -3215,7 +3217,7 @@ index e02ebee..5cc7eda 100644
  	if (!net_eq(net, &init_net) &&
  	    bpf_try_module_get(init_net.ipv4.tcp_congestion_control,
 diff --git a/net/ipv4/tcp_minisocks.c b/net/ipv4/tcp_minisocks.c
-index 866055e..fc6ec0e 100644
+index 866055e1b801..fc6ec0ed2678 100644
 --- a/net/ipv4/tcp_minisocks.c
 +++ b/net/ipv4/tcp_minisocks.c
 @@ -409,6 +409,8 @@ void tcp_ca_openreq_child(struct sock *sk, const struct dst_entry *dst)
@@ -3228,7 +3230,7 @@ index 866055e..fc6ec0e 100644
  		const struct tcp_congestion_ops *ca;
  
 diff --git a/net/ipv4/tcp_output.c b/net/ipv4/tcp_output.c
-index a2f0fe0..c7e10a2 100644
+index 2c8ed3610498..e3e2398534b4 100644
 --- a/net/ipv4/tcp_output.c
 +++ b/net/ipv4/tcp_output.c
 @@ -322,10 +322,9 @@ static void tcp_ecn_send_syn(struct sock *sk, struct sk_buff *skb)
@@ -3303,7 +3305,7 @@ index a2f0fe0..c7e10a2 100644
  	}
  
  	/* Link BUFF into the send queue. */
-@@ -2851,6 +2878,7 @@ void tcp_send_loss_probe(struct sock *sk)
+@@ -2862,6 +2889,7 @@ void tcp_send_loss_probe(struct sock *sk)
  	if (WARN_ON(!skb || !tcp_skb_pcount(skb)))
  		goto rearm_timer;
  
@@ -3313,7 +3315,7 @@ index a2f0fe0..c7e10a2 100644
  
 diff --git a/net/ipv4/tcp_plb.c b/net/ipv4/tcp_plb.c
 new file mode 100644
-index 0000000..18f4d3b
+index 000000000000..18f4d3bad58a
 --- /dev/null
 +++ b/net/ipv4/tcp_plb.c
 @@ -0,0 +1,122 @@
@@ -3440,7 +3442,7 @@ index 0000000..18f4d3b
 +}
 +EXPORT_SYMBOL_GPL(tcp_plb_update_state_upon_rto);
 diff --git a/net/ipv4/tcp_rate.c b/net/ipv4/tcp_rate.c
-index 0de6935..b61f06f 100644
+index 0de693565963..b61f06f0b1d3 100644
 --- a/net/ipv4/tcp_rate.c
 +++ b/net/ipv4/tcp_rate.c
 @@ -34,6 +34,24 @@
@@ -3524,5 +3526,5 @@ index 0de6935..b61f06f 100644
  	/* Model sending data and receiving ACKs as separate pipeline phases
  	 * for a window. Usually the ACK phase is longer, but with ACK
 -- 
-2.45.2.windows.1
+2.56.1
 
